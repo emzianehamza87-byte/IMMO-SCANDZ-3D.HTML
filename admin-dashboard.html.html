@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Admin — IMMO-SCAN 3D</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --blue:#1A6BFF;--blue2:#4D8EFF;--blue-light:#E8F0FF;
+  --teal:#00C9B1;--teal-light:#E0FAF7;
+  --orange:#FF6B2B;--orange-light:#FFF0E8;
+  --green:#00C264;--green-light:#E0FAF0;
+  --red:#e74c3c;--yellow:#FFD600;
+  --bg:#F0F4FF;--white:#FFFFFF;
+  --dark:#080F2E;--dark2:#111B45;
+  --text:#0A1030;--muted:#5A6380;--border:#DDE3F5;
+  --sidebar-w:240px;
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);display:flex}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* ── SIDEBAR ── */
+.adm-sidebar{width:var(--sidebar-w);background:var(--dark);display:flex;flex-direction:column;flex-shrink:0;height:100vh;overflow-y:auto;position:relative;z-index:10}
+.adm-logo{padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,.07)}
+.adm-logo a{font-family:'Syne',sans-serif;font-size:1.15rem;font-weight:800;color:#fff;text-decoration:none;display:flex;align-items:center;gap:5px}
+.back-to-site{display:flex;align-items:center;gap:7px;background:rgba(0,201,177,.12);border:1px solid rgba(0,201,177,.3);color:var(--teal);font-size:.73rem;font-weight:700;padding:8px 14px;border-radius:9px;cursor:pointer;transition:all .25s;font-family:'Outfit',sans-serif;text-decoration:none;letter-spacing:.03em;margin:14px 12px 6px}
+.back-to-site:hover{background:var(--teal);color:var(--dark);border-color:var(--teal)}
+/* PAGE TRANSITION */
+#page-transition{position:fixed;inset:0;z-index:99999;pointer-events:none;display:flex;align-items:center;justify-content:center}
+.pt-panel{position:absolute;inset:0;background:var(--dark);transform:scaleY(0);transform-origin:bottom;transition:transform .5s cubic-bezier(.76,0,.24,1)}
+.pt-content{position:relative;z-index:2;text-align:center;opacity:0;transition:opacity .3s .2s}
+.pt-logo{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:#fff;letter-spacing:-.02em}
+.pt-logo span{color:var(--teal)}
+.pt-bar{width:120px;height:2px;background:rgba(255,255,255,.1);margin:1rem auto 0;border-radius:2px;overflow:hidden}
+.pt-bar-inner{height:100%;background:linear-gradient(90deg,var(--blue),var(--teal));width:0;transition:width .6s .3s ease}
+#page-transition.active{pointer-events:all}
+#page-transition.active .pt-panel{transform:scaleY(1)}
+#page-transition.active .pt-content{opacity:1}
+#page-transition.active .pt-bar-inner{width:100%}
+.adm-logo .dot{color:var(--teal)}.adm-logo .three{color:var(--orange)}
+.adm-logo-sub{font-size:.62rem;color:rgba(255,255,255,.3);margin-top:4px;letter-spacing:.12em;text-transform:uppercase}
+.nav-section{padding:16px 12px 6px;font-size:.58rem;color:rgba(255,255,255,.25);letter-spacing:.18em;text-transform:uppercase;font-weight:700}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;margin:1px 8px;color:rgba(255,255,255,.55);font-size:.82rem;font-weight:500;cursor:pointer;transition:all .2s;text-decoration:none}
+.nav-item:hover{color:#fff;background:rgba(255,255,255,.07)}
+.nav-item.active{background:rgba(26,107,255,.25);color:#fff;font-weight:600}
+.nav-item.active .nav-icon{color:var(--blue)}
+.nav-icon{font-size:1rem;width:20px;text-align:center;flex-shrink:0}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;border-radius:6px;padding:1px 7px;font-size:.62rem;font-weight:700}
+.nav-badge.green{background:var(--green)}
+.nav-badge.blue{background:var(--blue)}
+.sidebar-footer{margin-top:auto;padding:16px;border-top:1px solid rgba(255,255,255,.07)}
+.user-card{display:flex;align-items:center;gap:10px}
+.user-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--teal));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:.82rem;font-weight:800;color:#fff;flex-shrink:0}
+.user-name{font-size:.82rem;font-weight:600;color:#fff}
+.user-role{font-size:.65rem;color:rgba(255,255,255,.35);margin-top:1px}
+.logout-btn{margin-left:auto;background:rgba(255,255,255,.07);border:none;color:rgba(255,255,255,.4);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:.8rem;transition:all .2s;display:flex;align-items:center;justify-content:center}
+.logout-btn:hover{background:rgba(var(--red),.2);color:var(--red)}
+
+/* ── MAIN ── */
+.adm-main{flex:1;display:flex;flex-direction:column;min-width:0;height:100vh;overflow:hidden}
+.adm-header{background:var(--white);border-bottom:1.5px solid var(--border);padding:0 28px;height:62px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-shrink:0}
+.adm-header-left{display:flex;align-items:center;gap:16px}
+.page-title{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;color:var(--dark)}
+.page-sub{font-size:.72rem;color:var(--muted);margin-top:2px}
+.header-search{display:flex;align-items:center;gap:8px;background:var(--bg);border:1.5px solid var(--border);border-radius:11px;padding:8px 14px;min-width:240px}
+.header-search input{border:none;background:transparent;outline:none;font-family:'Outfit',sans-serif;font-size:.83rem;color:var(--text);width:100%}
+.header-search input::placeholder{color:var(--muted)}
+.header-actions{display:flex;gap:8px;align-items:center}
+.hdr-btn{display:flex;align-items:center;gap:6px;padding:8px 16px;border-radius:10px;font-size:.78rem;font-weight:600;cursor:pointer;transition:all .2s;border:none;font-family:'Outfit',sans-serif}
+.hdr-btn-ghost{background:var(--bg);color:var(--text);border:1.5px solid var(--border)}
+.hdr-btn-ghost:hover{border-color:var(--blue);color:var(--blue)}
+.hdr-btn-blue{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;box-shadow:0 4px 16px rgba(26,107,255,.25)}
+.hdr-btn-blue:hover{transform:translateY(-1px)}
+.notif-btn{width:38px;height:38px;border-radius:10px;background:var(--bg);border:1.5px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.95rem;position:relative;transition:all .2s}
+.notif-btn:hover{border-color:var(--blue)}
+.notif-dot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--red);border:2px solid var(--white)}
+.adm-content{flex:1;overflow-y:auto;padding:24px 28px}
+
+/* ── KPI CARDS ── */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.kpi-card{background:var(--white);border:1.5px solid var(--border);border-radius:18px;padding:20px;transition:all .3s;cursor:default}
+.kpi-card:hover{border-color:var(--blue);box-shadow:0 8px 32px rgba(26,107,255,.1);transform:translateY(-2px)}
+.kpi-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
+.kpi-icon{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:1.25rem}
+.kpi-trend{font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:8px;display:flex;align-items:center;gap:3px}
+.trend-up{background:var(--green-light);color:var(--green)}
+.trend-dn{background:var(--orange-light);color:var(--orange)}
+.kpi-val{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--dark);line-height:1;margin-bottom:4px}
+.kpi-lbl{font-size:.75rem;color:var(--muted);font-weight:500}
+
+/* ── GRID LAYOUT ── */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.grid-3{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:24px}
+
+/* ── CARDS ── */
+.card{background:var(--white);border:1.5px solid var(--border);border-radius:18px;overflow:hidden}
+.card-head{padding:18px 20px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1.5px solid var(--border)}
+.card-title{font-family:'Syne',sans-serif;font-size:.9rem;font-weight:700;color:var(--dark)}
+.card-action{font-size:.75rem;font-weight:600;color:var(--blue);cursor:pointer;background:none;border:none;font-family:'Outfit',sans-serif;padding:5px 10px;border-radius:8px;transition:all .2s}
+.card-action:hover{background:var(--blue-light)}
+.card-body{padding:18px 20px}
+
+/* ── CHART ── */
+.chart-area{height:180px;display:flex;align-items:flex-end;gap:6px;padding:0 4px}
+.bar-group{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar{width:100%;border-radius:6px 6px 0 0;transition:all .4s;cursor:pointer;position:relative}
+.bar:hover{opacity:.8}
+.bar-lbl{font-size:.62rem;color:var(--muted);text-align:center;font-weight:500}
+.bar-val{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:.6rem;font-weight:700;color:var(--blue);white-space:nowrap;opacity:0;transition:opacity .2s}
+.bar:hover .bar-val{opacity:1}
+.chart-legend{display:flex;gap:16px;margin-top:14px;flex-wrap:wrap}
+.cl-item{display:flex;align-items:center;gap:6px;font-size:.72rem;color:var(--muted)}
+.cl-dot{width:8px;height:8px;border-radius:2px}
+
+/* Line chart */
+.line-chart{height:140px;position:relative;padding:10px 0}
+.line-chart svg{width:100%;height:100%}
+
+/* ── TABLE ── */
+.data-table{width:100%;border-collapse:collapse}
+.data-table th{text-align:left;padding:10px 14px;font-size:.68rem;font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;background:var(--bg);border-bottom:1.5px solid var(--border)}
+.data-table td{padding:12px 14px;font-size:.82rem;color:var(--text);border-bottom:1px solid var(--border)}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:var(--bg)}
+.td-img{width:42px;height:32px;border-radius:7px;object-fit:cover}
+.td-name{font-weight:600;color:var(--dark)}
+.td-sub{font-size:.7rem;color:var(--muted);margin-top:2px}
+.status-badge{padding:3px 10px;border-radius:7px;font-size:.65rem;font-weight:700;letter-spacing:.04em}
+.sb-active{background:var(--green-light);color:var(--green)}
+.sb-pending{background:var(--orange-light);color:var(--orange)}
+.sb-sold{background:var(--blue-light);color:var(--blue)}
+.sb-paused{background:#f5f5f5;color:var(--muted)}
+.td-views{font-family:'Syne',sans-serif;font-weight:700;color:var(--blue)}
+.td-actions{display:flex;gap:5px}
+.tbl-btn{width:30px;height:30px;border-radius:8px;border:1.5px solid var(--border);background:var(--white);color:var(--muted);font-size:.8rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.tbl-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-light)}
+
+/* ── ACTIVITY FEED ── */
+.activity-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.activity-item:last-child{border-bottom:none}
+.act-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0}
+.act-text{font-size:.82rem;color:var(--text);line-height:1.5;flex:1}
+.act-text strong{color:var(--dark);font-weight:600}
+.act-time{font-size:.68rem;color:var(--muted);margin-top:3px}
+.act-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:6px}
+
+/* ── AGENTS TABLE ── */
+.agent-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.agent-row:last-child{border-bottom:none}
+.ag-av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:.85rem;color:#fff;flex-shrink:0}
+.ag-info{flex:1}
+.ag-name{font-size:.85rem;font-weight:600;color:var(--dark)}
+.ag-zone{font-size:.7rem;color:var(--muted);margin-top:1px}
+.ag-stats{display:flex;gap:12px;text-align:right}
+.ag-stat{font-size:.7rem;color:var(--muted)}
+.ag-stat strong{display:block;font-family:'Syne',sans-serif;font-size:.95rem;font-weight:800;color:var(--dark)}
+.ag-perf{width:60px;height:6px;background:var(--bg);border-radius:3px;overflow:hidden;margin-top:4px}
+.ag-perf-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--blue),var(--teal))}
+
+/* ── MAP WIDGET ── */
+.map-widget{position:relative}
+.map-stat-overlay{position:absolute;top:12px;left:12px;display:flex;flex-direction:column;gap:6px}
+.mso{background:rgba(255,255,255,.95);border:1.5px solid var(--border);border-radius:10px;padding:8px 12px;display:flex;align-items:center;gap:8px;font-size:.72rem;backdrop-filter:blur(8px)}
+.mso-val{font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;color:var(--dark)}
+.mso-lbl{font-size:.62rem;color:var(--muted);margin-top:1px}
+
+/* ── QUICK STATS ROW ── */
+.qs-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+.qs-card{background:var(--white);border:1.5px solid var(--border);border-radius:14px;padding:16px;display:flex;align-items:center;gap:12px}
+.qs-icon{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.qs-val{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;color:var(--dark);line-height:1}
+.qs-lbl{font-size:.68rem;color:var(--muted);margin-top:2px}
+
+/* ── MODAL ADD BIEN ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(8,15,46,.5);backdrop-filter:blur(6px);z-index:900;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .3s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal-box{background:var(--white);border-radius:24px;max-width:620px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 32px 80px rgba(8,15,46,.2)}
+.modal-head{padding:24px 28px 16px;border-bottom:1.5px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;color:var(--dark)}
+.modal-close-btn{width:34px;height:34px;border-radius:50%;background:var(--bg);border:1.5px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.9rem;transition:all .2s;color:var(--muted)}
+.modal-close-btn:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+.modal-body{padding:24px 28px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.form-group{display:flex;flex-direction:column;gap:7px;margin-bottom:16px}
+.form-label{font-size:.75rem;font-weight:700;color:var(--text);letter-spacing:.03em}
+.form-input{background:var(--bg);border:1.5px solid var(--border);border-radius:11px;padding:11px 14px;font-size:.85rem;color:var(--text);font-family:'Outfit',sans-serif;outline:none;transition:all .22s}
+.form-input:focus{border-color:var(--blue);background:var(--white);box-shadow:0 0 0 4px rgba(26,107,255,.08)}
+.form-input::placeholder{color:#aab0c8}
+.modal-footer{padding:16px 28px 24px;display:flex;gap:10px;border-top:1.5px solid var(--border)}
+.modal-btn-cancel{flex:1;padding:12px;border-radius:12px;border:1.5px solid var(--border);background:var(--bg);color:var(--muted);font-family:'Outfit',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s}
+.modal-btn-cancel:hover{border-color:var(--muted);color:var(--text)}
+.modal-btn-submit{flex:2;padding:12px;border-radius:12px;border:none;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;font-family:'Syne',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;transition:all .25s}
+.modal-btn-submit:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(26,107,255,.3)}
+
+/* Upload zone */
+.upload-zone{border:2px dashed var(--border);border-radius:14px;padding:28px;text-align:center;transition:all .2s;cursor:pointer;background:var(--bg)}
+.upload-zone:hover{border-color:var(--blue);background:var(--blue-light)}
+.upload-zone p{font-size:.83rem;color:var(--muted);margin-top:8px}
+.upload-zone span{font-size:.72rem;color:var(--muted);margin-top:4px;display:block}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1100px){
+  .kpi-row{grid-template-columns:repeat(2,1fr)}
+  .grid-2,.grid-3{grid-template-columns:1fr}
+  .qs-row{grid-template-columns:1fr 1fr}
+}
+@media(max-width:768px){
+  .adm-sidebar{display:none}
+  .adm-content{padding:16px}
+  .kpi-row{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<!-- PAGE TRANSITION OVERLAY -->
+<div id="page-transition">
+  <div class="pt-panel"></div>
+  <div class="pt-content">
+    <div class="pt-logo">IMMO<span>·</span>SCAN<span>·</span>3D</div>
+    <div class="pt-bar"><div class="pt-bar-inner" id="ptBarInner"></div></div>
+  </div>
+</div>
+
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="adm-sidebar">
+  <div class="adm-logo">
+    <a href="IMMO-SCAN-3D.html">IMMO<span class="dot">·</span>SCAN<span class="dot">·</span><span class="three">3D</span></a>
+    <div class="adm-logo-sub">Dashboard Administrateur</div>
+  </div>
+  <button class="back-to-site" onclick="goToSite()">← Retour au site</button>
+
+  <div class="nav-section">Principal</div>
+  <a class="nav-item active" onclick="showPage('dashboard')">
+    <span class="nav-icon">📊</span> Tableau de bord
+  </a>
+  <a class="nav-item" onclick="showPage('biens')">
+    <span class="nav-icon">🏠</span> Biens & Visites
+    <span class="nav-badge blue">24</span>
+  </a>
+  <a class="nav-item" onclick="showPage('demandes')">
+    <span class="nav-icon">📋</span> Demandes
+    <span class="nav-badge">7</span>
+  </a>
+  <a class="nav-item" onclick="showPage('agents')">
+    <span class="nav-icon">👥</span> Agents
+  </a>
+
+  <div class="nav-section">Gestion</div>
+  <a class="nav-item" onclick="showPage('clients')">
+    <span class="nav-icon">🤝</span> Clients
+  </a>
+  <a class="nav-item" onclick="showPage('agenda')">
+    <span class="nav-icon">📅</span> Agenda Scans
+    <span class="nav-badge green">3</span>
+  </a>
+  <a class="nav-item" onclick="showPage('factures')">
+    <span class="nav-icon">🧾</span> Facturation
+  </a>
+  <a class="nav-item" onclick="showPage('pub')">
+    <span class="nav-icon">📢</span> Publicités
+  </a>
+
+  <div class="nav-section">Analytics</div>
+  <a class="nav-item" onclick="showPage('stats')">
+    <span class="nav-icon">📈</span> Statistiques
+  </a>
+  <a class="nav-item" onclick="showPage('zones')">
+    <span class="nav-icon">🗺️</span> Zones & Wilayas
+  </a>
+
+  <div class="nav-section">Système</div>
+  <a class="nav-item" onclick="showPage('settings')">
+    <span class="nav-icon">⚙️</span> Paramètres
+  </a>
+  <a class="nav-item" href="IMMO-SCAN-3D.html">
+    <span class="nav-icon">🌐</span> Voir le site
+  </a>
+
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-av">MA</div>
+      <div>
+        <div class="user-name">Mohamed Ait</div>
+        <div class="user-role">Super Administrateur</div>
+      </div>
+      <button class="logout-btn" title="Déconnexion">⏻</button>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══ MAIN CONTENT ═══ -->
+<div class="adm-main">
+
+  <!-- HEADER -->
+  <div class="adm-header">
+    <div class="adm-header-left">
+      <div>
+        <div class="page-title" id="pageTitle">Tableau de bord</div>
+        <div class="page-sub" id="pageSub">Vue d'ensemble — Dimanche 26 Avril 2026</div>
+      </div>
+    </div>
+    <div style="flex:1;max-width:280px">
+      <div class="header-search">
+        <span style="color:var(--muted);font-size:.9rem">🔍</span>
+        <input type="text" placeholder="Rechercher un bien, agent, client…">
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="notif-btn" onclick="alert('3 nouvelles notifications')">🔔<span class="notif-dot"></span></button>
+      <button class="hdr-btn hdr-btn-ghost" onclick="goToSite()" style="border-color:var(--teal);color:var(--teal)">🌐 Voir le site</button>
+      <button class="hdr-btn hdr-btn-ghost" onclick="alert('Export Excel en cours…')">📥 Exporter</button>
+      <button class="hdr-btn hdr-btn-blue" onclick="openModal()">＋ Nouveau bien</button>
+    </div>
+  </div>
+
+  <!-- CONTENT AREA -->
+  <div class="adm-content" id="contentArea">
+
+    <!-- ═══ PAGE: DASHBOARD ═══ -->
+    <div id="page-dashboard">
+
+      <!-- KPI Row -->
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div class="kpi-icon" style="background:var(--blue-light)">🏠</div>
+            <div class="kpi-trend trend-up">↑ +12%</div>
+          </div>
+          <div class="kpi-val">247</div>
+          <div class="kpi-lbl">Biens actifs en visite 3D</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div class="kpi-icon" style="background:var(--teal-light)">👁️</div>
+            <div class="kpi-trend trend-up">↑ +28%</div>
+          </div>
+          <div class="kpi-val">18 420</div>
+          <div class="kpi-lbl">Visites virtuelles ce mois</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div class="kpi-icon" style="background:var(--orange-light)">📋</div>
+            <div class="kpi-trend trend-up">↑ +8%</div>
+          </div>
+          <div class="kpi-val">384</div>
+          <div class="kpi-lbl">Demandes de contact reçues</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div class="kpi-icon" style="background:var(--green-light)">💰</div>
+            <div class="kpi-trend trend-up">↑ +19%</div>
+          </div>
+          <div class="kpi-val">2.4M DA</div>
+          <div class="kpi-lbl">Chiffre d'affaires avril</div>
+        </div>
+      </div>
+
+      <!-- Quick Stats -->
+      <div class="qs-row">
+        <div class="qs-card">
+          <div class="qs-icon" style="background:var(--blue-light)">⏱️</div>
+          <div><div class="qs-val">12:34</div><div class="qs-lbl">Durée moy. visite</div></div>
+        </div>
+        <div class="qs-card">
+          <div class="qs-icon" style="background:var(--green-light)">✅</div>
+          <div><div class="qs-val">68%</div><div class="qs-lbl">Taux de conversion</div></div>
+        </div>
+        <div class="qs-card">
+          <div class="qs-icon" style="background:var(--teal-light)">🛰️</div>
+          <div><div class="qs-val">14</div><div class="qs-lbl">Scans planifiés</div></div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid-2">
+        <!-- Visites Chart -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">📈 Visites virtuelles — 7 derniers jours</div>
+            <select style="border:1.5px solid var(--border);border-radius:8px;padding:5px 10px;font-size:.75rem;color:var(--muted);font-family:'Outfit',sans-serif;outline:none;background:var(--bg)">
+              <option>Cette semaine</option><option>Ce mois</option><option>Ce trimestre</option>
+            </select>
+          </div>
+          <div class="card-body">
+            <div class="chart-area">
+              <div class="bar-group">
+                <div class="bar" style="height:95px;background:linear-gradient(180deg,var(--blue),var(--blue2))"><div class="bar-val">2 140</div></div>
+                <div class="bar-lbl">Lun</div>
+              </div>
+              <div class="bar-group">
+                <div class="bar" style="height:72px;background:linear-gradient(180deg,var(--blue),var(--blue2));opacity:.7"><div class="bar-val">1 620</div></div>
+                <div class="bar-lbl">Mar</div>
+              </div>
+              <div class="bar-group">
+                <div class="bar" style="height:110px;background:linear-gradient(180deg,var(--blue),var(--blue2))"><div class="bar-val">2 480</div></div>
+                <div class="bar-lbl">Mer</div>
+              </div>
+              <div class="bar-group">
+                <div class="bar" style="height:88px;background:linear-gradient(180deg,var(--blue),var(--blue2));opacity:.8"><div class="bar-val">1 980</div></div>
+                <div class="bar-lbl">Jeu</div>
+              </div>
+              <div class="bar-group">
+                <div class="bar" style="height:135px;background:linear-gradient(180deg,var(--teal),#009f8e)"><div class="bar-val">3 040</div></div>
+                <div class="bar-lbl">Ven</div>
+              </div>
+              <div class="bar-group">
+                <div class="bar" style="height:155px;background:linear-gradient(180deg,var(--teal),#009f8e)"><div class="bar-val">3 490</div></div>
+                <div class="bar-lbl">Sam</div>
+              </div>
+              <div class="bar-group">
+                <div class="bar" style="height:120px;background:linear-gradient(180deg,var(--orange),#e55a20)"><div class="bar-val">2 690</div></div>
+                <div class="bar-lbl">Dim</div>
+              </div>
+            </div>
+            <div class="chart-legend">
+              <div class="cl-item"><div class="cl-dot" style="background:var(--blue)"></div>Semaine normale</div>
+              <div class="cl-item"><div class="cl-dot" style="background:var(--teal)"></div>Week-end (pic)</div>
+              <div class="cl-item"><div class="cl-dot" style="background:var(--orange)"></div>Aujourd'hui</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Revenue Chart -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">💰 Revenus mensuels (2026)</div>
+            <button class="card-action">Voir détails</button>
+          </div>
+          <div class="card-body">
+            <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:16px">
+              <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--dark)">2.4M</div>
+              <div style="font-size:.85rem;color:var(--muted)">DA</div>
+              <div style="margin-left:auto;font-size:.75rem;font-weight:700;color:var(--green);background:var(--green-light);padding:3px 10px;border-radius:8px">↑ +19% vs mars</div>
+            </div>
+            <div class="chart-area" style="height:130px">
+              <div class="bar-group"><div class="bar" style="height:60px;background:var(--border)"></div><div class="bar-lbl">Jan</div></div>
+              <div class="bar-group"><div class="bar" style="height:75px;background:var(--border)"></div><div class="bar-lbl">Fév</div></div>
+              <div class="bar-group"><div class="bar" style="height:88px;background:var(--border)"></div><div class="bar-lbl">Mar</div></div>
+              <div class="bar-group"><div class="bar" style="height:120px;background:linear-gradient(180deg,var(--blue),var(--blue2))"></div><div class="bar-lbl" style="color:var(--blue);font-weight:700">Avr</div></div>
+              <div class="bar-group"><div class="bar" style="height:15px;background:var(--bg);border:1.5px dashed var(--border)"></div><div class="bar-lbl">Mai</div></div>
+              <div class="bar-group"><div class="bar" style="height:15px;background:var(--bg);border:1.5px dashed var(--border)"></div><div class="bar-lbl">Jun</div></div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px">
+              <div style="text-align:center;padding:10px;background:var(--bg);border-radius:10px">
+                <div style="font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;color:var(--blue)">247</div>
+                <div style="font-size:.65rem;color:var(--muted);margin-top:2px">Scans vendus</div>
+              </div>
+              <div style="text-align:center;padding:10px;background:var(--bg);border-radius:10px">
+                <div style="font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;color:var(--teal)">38</div>
+                <div style="font-size:.65rem;color:var(--muted);margin-top:2px">Pack agences</div>
+              </div>
+              <div style="text-align:center;padding:10px;background:var(--bg);border-radius:10px">
+                <div style="font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;color:var(--orange)">12</div>
+                <div style="font-size:.65rem;color:var(--muted);margin-top:2px">Publicités</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table + Activity -->
+      <div class="grid-3">
+        <!-- Biens récents -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">🏠 Biens récents</div>
+            <button class="card-action" onclick="showPage('biens')">Voir tout →</button>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Bien</th>
+                  <th>Type</th>
+                  <th>Vues 3D</th>
+                  <th>Statut</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:10px">
+                      <img class="td-img" src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=100&auto=format&fit=crop&q=80" alt="">
+                      <div>
+                        <div class="td-name">Villa Moderne</div>
+                        <div class="td-sub">Hydra · Alger</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span style="font-size:.72rem;color:var(--muted)">🏡 Vente</span></td>
+                  <td><span class="td-views">847</span></td>
+                  <td><span class="status-badge sb-active">Active</span></td>
+                  <td>
+                    <div class="td-actions">
+                      <button class="tbl-btn" title="Voir la visite" onclick="window.open('visite-virtuelle.html')">👁️</button>
+                      <button class="tbl-btn" title="Modifier">✏️</button>
+                      <button class="tbl-btn" title="Supprimer">🗑️</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:10px">
+                      <img class="td-img" src="https://images.unsplash.com/photo-1484154218962-a197022b5858?w=100&auto=format&fit=crop&q=80" alt="">
+                      <div>
+                        <div class="td-name">Appartement F4</div>
+                        <div class="td-sub">Bir El Djir · Oran</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span style="font-size:.72rem;color:var(--muted)">🔑 Location</span></td>
+                  <td><span class="td-views">534</span></td>
+                  <td><span class="status-badge sb-active">Active</span></td>
+                  <td>
+                    <div class="td-actions">
+                      <button class="tbl-btn" title="Voir">👁️</button>
+                      <button class="tbl-btn" title="Modifier">✏️</button>
+                      <button class="tbl-btn" title="Supprimer">🗑️</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:10px">
+                      <img class="td-img" src="https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=100&auto=format&fit=crop&q=80" alt="">
+                      <div>
+                        <div class="td-name">Maison de Maître</div>
+                        <div class="td-sub">Boufarik · Blida</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span style="font-size:.72rem;color:var(--muted)">🏡 Vente</span></td>
+                  <td><span class="td-views">312</span></td>
+                  <td><span class="status-badge sb-pending">En attente</span></td>
+                  <td>
+                    <div class="td-actions">
+                      <button class="tbl-btn" title="Voir">👁️</button>
+                      <button class="tbl-btn" title="Modifier">✏️</button>
+                      <button class="tbl-btn" title="Supprimer">🗑️</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:10px">
+                      <img class="td-img" src="https://images.unsplash.com/photo-1613977257363-707ba9348227?w=100&auto=format&fit=crop&q=80" alt="">
+                      <div>
+                        <div class="td-name">Local Commercial</div>
+                        <div class="td-sub">Centre · Sétif</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span style="font-size:.72rem;color:var(--muted)">🏪 Vente</span></td>
+                  <td><span class="td-views">198</span></td>
+                  <td><span class="status-badge sb-sold">Vendu</span></td>
+                  <td>
+                    <div class="td-actions">
+                      <button class="tbl-btn" title="Voir">👁️</button>
+                      <button class="tbl-btn" title="Archiver">📦</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:10px">
+                      <img class="td-img" src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=100&auto=format&fit=crop&q=80" alt="">
+                      <div>
+                        <div class="td-name">Villa Balnéaire</div>
+                        <div class="td-sub">Chenoua · Tipaza</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span style="font-size:.72rem;color:var(--muted)">🏡 Vente</span></td>
+                  <td><span class="td-views">623</span></td>
+                  <td><span class="status-badge sb-active">Active</span></td>
+                  <td>
+                    <div class="td-actions">
+                      <button class="tbl-btn" title="Voir">👁️</button>
+                      <button class="tbl-btn" title="Modifier">✏️</button>
+                      <button class="tbl-btn" title="Supprimer">🗑️</button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Activity Feed -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">🕐 Activité récente</div>
+            <button class="card-action">Tout voir</button>
+          </div>
+          <div class="card-body" style="padding:12px 16px">
+            <div class="activity-item">
+              <div class="act-icon" style="background:var(--green-light)">✅</div>
+              <div class="act-text">
+                <strong>Nouveau scan terminé</strong> — Villa F5, Alger<br>
+                <div class="act-time">il y a 12 min · Technicien: Sofiane B.</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="act-icon" style="background:var(--blue-light)">📋</div>
+              <div class="act-text">
+                <strong>Demande de visite physique</strong> — Appart. Oran<br>
+                <div class="act-time">il y a 34 min · Client: M. Ziani</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="act-icon" style="background:var(--teal-light)">👁️</div>
+              <div class="act-text">
+                <strong>847 visiteurs</strong> sur Villa Hydra ce mois<br>
+                <div class="act-time">Rapport journalier · Automatique</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="act-icon" style="background:var(--orange-light)">⚠️</div>
+              <div class="act-text">
+                <strong>Scan expiré</strong> — Bureau Constantine<br>
+                <div class="act-time">il y a 2h · Renouvellement requis</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="act-icon" style="background:var(--green-light)">💰</div>
+              <div class="act-text">
+                <strong>Paiement reçu</strong> — Pack Pro · 45 000 DA<br>
+                <div class="act-time">il y a 3h · Agence Immo Plus, Oran</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="act-icon" style="background:var(--blue-light)">🆕</div>
+              <div class="act-text">
+                <strong>Nouveau client inscrit</strong> — Karim Hamdane<br>
+                <div class="act-time">Hier à 18:42 · Tizi Ouzou</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Agents Row -->
+      <div class="card" style="margin-bottom:24px">
+        <div class="card-head">
+          <div class="card-title">👥 Performance des agents — Avril 2026</div>
+          <button class="card-action" onclick="showPage('agents')">Gérer →</button>
+        </div>
+        <div class="card-body">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0">
+            <div class="agent-row">
+              <div class="ag-av" style="background:linear-gradient(135deg,#1A6BFF,#4D8EFF)">KA</div>
+              <div class="ag-info">
+                <div class="ag-name">Karim Amrani</div>
+                <div class="ag-zone">📍 Alger</div>
+                <div class="ag-perf" style="margin-top:6px"><div class="ag-perf-fill" style="width:92%"></div></div>
+              </div>
+              <div class="ag-stats">
+                <div class="ag-stat"><strong>42</strong>Scans</div>
+                <div class="ag-stat"><strong>92%</strong>Score</div>
+              </div>
+            </div>
+            <div class="agent-row">
+              <div class="ag-av" style="background:linear-gradient(135deg,#00C9B1,#009f8e)">SB</div>
+              <div class="ag-info">
+                <div class="ag-name">Samir Benali</div>
+                <div class="ag-zone">📍 Oran</div>
+                <div class="ag-perf" style="margin-top:6px"><div class="ag-perf-fill" style="width:78%"></div></div>
+              </div>
+              <div class="ag-stats">
+                <div class="ag-stat"><strong>35</strong>Scans</div>
+                <div class="ag-stat"><strong>78%</strong>Score</div>
+              </div>
+            </div>
+            <div class="agent-row">
+              <div class="ag-av" style="background:linear-gradient(135deg,#FF6B2B,#e55a20)">NA</div>
+              <div class="ag-info">
+                <div class="ag-name">Nadia Aït</div>
+                <div class="ag-zone">📍 Blida</div>
+                <div class="ag-perf" style="margin-top:6px"><div class="ag-perf-fill" style="width:85%"></div></div>
+              </div>
+              <div class="ag-stats">
+                <div class="ag-stat"><strong>29</strong>Scans</div>
+                <div class="ag-stat"><strong>85%</strong>Score</div>
+              </div>
+            </div>
+            <div class="agent-row">
+              <div class="ag-av" style="background:linear-gradient(135deg,#9B59B6,#7d3cb5)">MR</div>
+              <div class="ag-info">
+                <div class="ag-name">Malik Rouibah</div>
+                <div class="ag-zone">📍 Constantine</div>
+                <div class="ag-perf" style="margin-top:6px"><div class="ag-perf-fill" style="width:70%"></div></div>
+              </div>
+              <div class="ag-stats">
+                <div class="ag-stat"><strong>24</strong>Scans</div>
+                <div class="ag-stat"><strong>70%</strong>Score</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /page-dashboard -->
+
+    <!-- ═══ PAGE: BIENS ═══ -->
+    <div id="page-biens" style="display:none">
+      <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;align-items:center">
+        <div style="display:flex;gap:6px;background:var(--white);border:1.5px solid var(--border);border-radius:12px;padding:5px">
+          <button style="padding:7px 16px;border-radius:8px;background:var(--blue);color:#fff;border:none;font-size:.78rem;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif">Tous (247)</button>
+          <button style="padding:7px 16px;border-radius:8px;background:transparent;color:var(--muted);border:none;font-size:.78rem;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif">Actifs (198)</button>
+          <button style="padding:7px 16px;border-radius:8px;background:transparent;color:var(--muted);border:none;font-size:.78rem;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif">En attente (31)</button>
+          <button style="padding:7px 16px;border-radius:8px;background:transparent;color:var(--muted);border:none;font-size:.78rem;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif">Vendus (18)</button>
+        </div>
+        <select style="border:1.5px solid var(--border);border-radius:10px;padding:9px 14px;font-size:.8rem;color:var(--text);font-family:'Outfit',sans-serif;outline:none;background:var(--white)">
+          <option>Toutes wilayas</option><option>Alger</option><option>Oran</option><option>Blida</option>
+        </select>
+        <select style="border:1.5px solid var(--border);border-radius:10px;padding:9px 14px;font-size:.8rem;color:var(--text);font-family:'Outfit',sans-serif;outline:none;background:var(--white)">
+          <option>Tous types</option><option>Villa</option><option>Appartement</option><option>Local</option>
+        </select>
+        <button onclick="openModal()" class="hdr-btn hdr-btn-blue" style="margin-left:auto">＋ Ajouter un bien</button>
+      </div>
+      <div class="card">
+        <div style="overflow-x:auto">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Bien</th><th>Wilaya</th><th>Type</th><th>Prix</th><th>Vues 3D</th><th>Contacts</th><th>Statut</th><th>Scan</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="biensTableBody">
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: DEMANDES ═══ -->
+    <div id="page-demandes" style="display:none">
+      <div style="display:flex;gap:12px;margin-bottom:20px">
+        <div style="background:var(--red);color:#fff;border-radius:10px;padding:8px 16px;font-size:.78rem;font-weight:700">7 nouvelles demandes</div>
+        <div style="background:var(--green-light);color:var(--green);border-radius:10px;padding:8px 16px;font-size:.78rem;font-weight:700;border:1px solid rgba(0,194,100,.2)">52 traitées ce mois</div>
+      </div>
+      <div class="card">
+        <div style="overflow-x:auto">
+          <table class="data-table">
+            <thead>
+              <tr><th>Client</th><th>Bien demandé</th><th>Type</th><th>Date</th><th>Agent assigné</th><th>Statut</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><div class="td-name">M. Ahmed Ziani</div><div class="td-sub">📞 0554 123 456</div></td>
+                <td><div class="td-name">Villa Moderne · Alger</div><div class="td-sub">48 500 000 DA</div></td>
+                <td><span class="status-badge" style="background:#e8f4fd;color:#2980b9">🏠 Visite physique</span></td>
+                <td><div style="font-size:.8rem">26 Avr 2026</div><div class="td-sub">14:32</div></td>
+                <td><div style="display:flex;align-items:center;gap:6px"><div class="ag-av" style="width:28px;height:28px;font-size:.65rem;background:linear-gradient(135deg,var(--blue),var(--blue2))">KA</div><span style="font-size:.78rem">Karim A.</span></div></td>
+                <td><span class="status-badge sb-pending">À traiter</span></td>
+                <td><div class="td-actions"><button class="tbl-btn">✅</button><button class="tbl-btn">📞</button><button class="tbl-btn">✏️</button></div></td>
+              </tr>
+              <tr>
+                <td><div class="td-name">Mme. Sara Khaldi</div><div class="td-sub">📧 sara.k@email.dz</div></td>
+                <td><div class="td-name">Appart. F4 · Oran</div><div class="td-sub">65 000 DA/mois</div></td>
+                <td><span class="status-badge" style="background:#fef9e7;color:#f39c12">📋 Informations</span></td>
+                <td><div style="font-size:.8rem">25 Avr 2026</div><div class="td-sub">09:15</div></td>
+                <td><div style="display:flex;align-items:center;gap:6px"><div class="ag-av" style="width:28px;height:28px;font-size:.65rem;background:linear-gradient(135deg,var(--teal),#009f8e)">SB</div><span style="font-size:.78rem">Samir B.</span></div></td>
+                <td><span class="status-badge sb-active">En cours</span></td>
+                <td><div class="td-actions"><button class="tbl-btn">✅</button><button class="tbl-btn">📞</button><button class="tbl-btn">✏️</button></div></td>
+              </tr>
+              <tr>
+                <td><div class="td-name">M. Yacine Beloufa</div><div class="td-sub">📞 0661 789 012</div></td>
+                <td><div class="td-name">Villa Balnéaire · Tipaza</div><div class="td-sub">75 000 000 DA</div></td>
+                <td><span class="status-badge" style="background:var(--green-light);color:var(--green)">💰 Négociation</span></td>
+                <td><div style="font-size:.8rem">24 Avr 2026</div><div class="td-sub">16:48</div></td>
+                <td><div style="display:flex;align-items:center;gap:6px"><div class="ag-av" style="width:28px;height:28px;font-size:.65rem;background:linear-gradient(135deg,#FF6B2B,#e55a20)">NA</div><span style="font-size:.78rem">Nadia A.</span></div></td>
+                <td><span class="status-badge sb-sold">Traité</span></td>
+                <td><div class="td-actions"><button class="tbl-btn">👁️</button><button class="tbl-btn">📦</button></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: AGENTS ═══ -->
+    <div id="page-agents" style="display:none">
+      <div style="display:flex;gap:12px;margin-bottom:20px;align-items:center">
+        <div style="flex:1;font-size:.85rem;color:var(--muted)">8 agents actifs · 2 en formation · Algérie</div>
+        <button class="hdr-btn hdr-btn-blue" onclick="alert('Formulaire d\'ajout d\'agent')">＋ Nouvel agent</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px">
+        ${[
+          {init:'KA',name:'Karim Amrani',zone:'Alger',scans:42,score:92,color:'linear-gradient(135deg,#1A6BFF,#4D8EFF)',status:'Actif'},
+          {init:'SB',name:'Samir Benali',zone:'Oran',scans:35,score:78,color:'linear-gradient(135deg,#00C9B1,#009f8e)',status:'Actif'},
+          {init:'NA',name:'Nadia Aït',zone:'Blida',scans:29,score:85,color:'linear-gradient(135deg,#FF6B2B,#e55a20)',status:'Actif'},
+          {init:'MR',name:'Malik Rouibah',zone:'Constantine',scans:24,score:70,color:'linear-gradient(135deg,#9B59B6,#7d3cb5)',status:'Actif'},
+          {init:'HB',name:'Hocine Boudiaf',zone:'Sétif',scans:18,score:88,color:'linear-gradient(135deg,#2ecc71,#27ae60)',status:'Actif'},
+          {init:'FZ',name:'Farida Ziani',zone:'Tipaza',scans:22,score:91,color:'linear-gradient(135deg,#e74c3c,#c0392b)',status:'Actif'},
+        ].map(a=>`
+          <div style="background:var(--white);border:1.5px solid var(--border);border-radius:18px;padding:22px;transition:all .3s" onmouseenter="this.style.borderColor='var(--blue)';this.style.transform='translateY(-2px)'" onmouseleave="this.style.borderColor='var(--border)';this.style.transform='translateY(0)'">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+              <div style="width:52px;height:52px;border-radius:50%;background:${a.color};display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;color:#fff;font-size:1.1rem">${a.init}</div>
+              <div style="flex:1">
+                <div style="font-family:'Syne',sans-serif;font-weight:700;color:var(--dark)">${a.name}</div>
+                <div style="font-size:.72rem;color:var(--muted);margin-top:2px">📍 ${a.zone}</div>
+              </div>
+              <span class="status-badge sb-active">${a.status}</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px">
+              <div style="background:var(--bg);border-radius:10px;padding:10px;text-align:center">
+                <div style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;color:var(--blue)">${a.scans}</div>
+                <div style="font-size:.62rem;color:var(--muted);margin-top:2px">Scans</div>
+              </div>
+              <div style="background:var(--bg);border-radius:10px;padding:10px;text-align:center">
+                <div style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;color:var(--green)">${a.score}%</div>
+                <div style="font-size:.62rem;color:var(--muted);margin-top:2px">Score</div>
+              </div>
+              <div style="background:var(--bg);border-radius:10px;padding:10px;text-align:center">
+                <div style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;color:var(--orange)">4.8</div>
+                <div style="font-size:.62rem;color:var(--muted);margin-top:2px">Note</div>
+              </div>
+            </div>
+            <div style="height:6px;background:var(--bg);border-radius:3px;overflow:hidden;margin-bottom:14px">
+              <div style="width:${a.score}%;height:100%;background:linear-gradient(90deg,var(--blue),var(--teal));border-radius:3px"></div>
+            </div>
+            <div style="display:flex;gap:6px">
+              <button style="flex:1;padding:9px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg);color:var(--muted);font-size:.75rem;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif" onclick="alert('Profil de ${a.name}')">Profil</button>
+              <button style="flex:1;padding:9px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;font-size:.75rem;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif">Message</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: SETTINGS ═══ -->
+    <div id="page-settings" style="display:none">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <div class="card">
+          <div class="card-head"><div class="card-title">⚙️ Informations de la plateforme</div></div>
+          <div class="card-body">
+            <div class="form-group"><label class="form-label">Nom de la plateforme</label><input class="form-input" value="IMMO-SCAN 3D"></div>
+            <div class="form-group"><label class="form-label">Email de contact</label><input class="form-input" value="contact@immoscan3d.dz"></div>
+            <div class="form-group"><label class="form-label">Téléphone principal</label><input class="form-input" value="+213 555 000 123"></div>
+            <div class="form-group"><label class="form-label">Adresse</label><input class="form-input" value="Alger, Algérie"></div>
+            <button class="hdr-btn hdr-btn-blue" style="width:100%;justify-content:center;padding:12px" onclick="alert('Modifications sauvegardées !')">💾 Sauvegarder</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">🔔 Notifications</div></div>
+          <div class="card-body">
+            ${[
+              ['Nouvelle demande de contact','Actif'],
+              ['Scan terminé par un agent','Actif'],
+              ['Paiement reçu','Actif'],
+              ['Bien expiré (renouvellement)','Actif'],
+              ['Rapport hebdomadaire','Désactivé'],
+              ['Alertes système','Actif'],
+            ].map(([label,status])=>`
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)">
+                <span style="font-size:.85rem;color:var(--text)">${label}</span>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <span style="font-size:.7rem;color:${status==='Actif'?'var(--green)':'var(--muted)'}">${status}</span>
+                  <div style="width:40px;height:22px;background:${status==='Actif'?'var(--blue)':'var(--border)'};border-radius:11px;cursor:pointer;position:relative;transition:all .3s" onclick="this.style.background=this.style.background==='rgb(26,107,255)'?'var(--border)':'var(--blue)'">
+                    <div style="position:absolute;top:3px;left:${status==='Actif'?'20':'3'}px;width:16px;height:16px;background:white;border-radius:50%;transition:all .3s"></div>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ OTHER PAGES (placeholder) ═══ -->
+    <div id="page-clients" style="display:none">
+      <div class="card"><div class="card-head"><div class="card-title">🤝 Gestion des clients</div></div><div class="card-body" style="text-align:center;padding:60px;color:var(--muted)"><div style="font-size:3rem;margin-bottom:16px">🤝</div>Module clients — 184 clients enregistrés</div></div>
+    </div>
+    <div id="page-agenda" style="display:none">
+      <div class="card"><div class="card-head"><div class="card-title">📅 Agenda des Scans</div></div><div class="card-body" style="text-align:center;padding:60px;color:var(--muted)"><div style="font-size:3rem;margin-bottom:16px">📅</div>14 scans planifiés cette semaine — Calendrier complet</div></div>
+    </div>
+    <div id="page-factures" style="display:none">
+      <div class="card"><div class="card-head"><div class="card-title">🧾 Facturation</div></div><div class="card-body" style="text-align:center;padding:60px;color:var(--muted)"><div style="font-size:3rem;margin-bottom:16px">🧾</div>2.4M DA générés ce mois — 297 factures</div></div>
+    </div>
+    <div id="page-pub" style="display:none">
+      <div class="card"><div class="card-head"><div class="card-title">📢 Gestion des Publicités</div></div><div class="card-body" style="text-align:center;padding:60px;color:var(--muted)"><div style="font-size:3rem;margin-bottom:16px">📢</div>12 campagnes actives — 340% de boost moyen</div></div>
+    </div>
+    <div id="page-stats" style="display:none">
+      <div class="card"><div class="card-head"><div class="card-title">📈 Statistiques avancées</div></div><div class="card-body" style="text-align:center;padding:60px;color:var(--muted)"><div style="font-size:3rem;margin-bottom:16px">📊</div>Analytics détaillées — 18 420 visites ce mois</div></div>
+    </div>
+    <div id="page-zones" style="display:none">
+      <div class="card"><div class="card-head"><div class="card-title">🗺️ Zones & Wilayas</div></div><div class="card-body" style="text-align:center;padding:60px;color:var(--muted)"><div style="font-size:3rem;margin-bottom:16px">🗺️</div>48 wilayas couvertes — Carte interactive</div></div>
+    </div>
+
+  </div><!-- /adm-content -->
+</div><!-- /adm-main -->
+
+<!-- MODAL: AJOUTER UN BIEN -->
+<div class="modal-overlay" id="addBienModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title">＋ Ajouter un nouveau bien</div>
+      <button class="modal-close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Type de bien *</label>
+          <select class="form-input" style="background-image:none">
+            <option>🏡 Villa</option><option>🏢 Appartement</option><option>🏪 Local Commercial</option><option>🏨 Hôtel</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Transaction *</label>
+          <select class="form-input" style="background-image:none">
+            <option>🏡 Vente</option><option>🔑 Location</option><option>🏪 Commercial</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Titre de l'annonce *</label>
+        <input class="form-input" type="text" placeholder="Ex: Villa Moderne F5 avec piscine">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Wilaya *</label>
+          <select class="form-input" style="background-image:none">
+            <option>Alger (01)</option><option>Oran (16)</option><option>Blida (09)</option><option>Constantine</option><option>Sétif</option><option>Annaba</option><option>Tipaza (27)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Commune / Quartier</label>
+          <input class="form-input" type="text" placeholder="Ex: Hydra">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Prix (DA) *</label>
+          <input class="form-input" type="number" placeholder="48 500 000">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Surface (m²) *</label>
+          <input class="form-input" type="number" placeholder="280">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Chambres</label>
+          <input class="form-input" type="number" placeholder="5">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Salles de bain</label>
+          <input class="form-input" type="number" placeholder="3">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Agent responsable</label>
+        <select class="form-input" style="background-image:none">
+          <option>Karim Amrani — Alger</option>
+          <option>Samir Benali — Oran</option>
+          <option>Nadia Aït — Blida</option>
+          <option>Malik Rouibah — Constantine</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Lien Matterport 3D</label>
+        <input class="form-input" type="url" placeholder="https://my.matterport.com/show/?m=...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Photos du bien</label>
+        <div class="upload-zone" onclick="alert('Sélection de fichiers...')">
+          <div style="font-size:2rem">📸</div>
+          <p>Cliquez pour ajouter des photos</p>
+          <span>PNG, JPG jusqu'à 20 Mo chacune</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea class="form-input" style="min-height:80px;resize:vertical" placeholder="Description du bien, points forts, équipements…"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-btn-cancel" onclick="closeModal()">Annuler</button>
+      <button class="modal-btn-submit" onclick="submitBien()">📤 Publier le bien</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── PAGE TRANSITIONS ──
+function goToSite(){
+  const overlay=document.getElementById('page-transition');
+  overlay.classList.add('active');
+  setTimeout(()=>{window.location.href='IMMO-SCAN-3D.html'},900);
+}
+function goToAdmin(){
+  // already on admin
+}
+
+const pages=['dashboard','biens','demandes','agents','clients','agenda','factures','pub','stats','zones','settings'];
+const pageTitles={
+  dashboard:'Tableau de bord',biens:'Biens & Visites 3D',demandes:'Demandes clients',
+  agents:'Agents & Techniciens',clients:'Gestion clients',agenda:'Agenda des Scans',
+  factures:'Facturation',pub:'Publicités',stats:'Statistiques',zones:'Zones & Wilayas',settings:'Paramètres'
+};
+
+function showPage(page){
+  pages.forEach(p=>{
+    const el=document.getElementById('page-'+p);
+    if(el) el.style.display=(p===page)?'block':'none';
+  });
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('pageTitle').textContent=pageTitles[page]||'';
+
+  // Fill biens table dynamically
+  if(page==='biens') fillBiensTable();
+}
+
+// Populate biens table
+const biensData=[
+  {img:'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=80&auto=format&fit=crop',name:'Villa Moderne',sub:'Hydra · Alger',wilaya:'Alger',type:'🏡 Vente',prix:'48 500 000',vues:847,contacts:38,statut:'Active',scan:'4K HDR'},
+  {img:'https://images.unsplash.com/photo-1484154218962-a197022b5858?w=80&auto=format&fit=crop',name:'Appartement F4',sub:'Bir El Djir · Oran',wilaya:'Oran',type:'🔑 Location',prix:'65 000/m',vues:534,contacts:22,statut:'Active',scan:'4K'},
+  {img:'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=80&auto=format&fit=crop',name:'Maison de Maître',sub:'Boufarik · Blida',wilaya:'Blida',type:'🏡 Vente',prix:'32 000 000',vues:312,contacts:14,statut:'En attente',scan:'HD'},
+  {img:'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=80&auto=format&fit=crop',name:'Appartement Luxe',sub:'Nouvelle Ville · Constantine',wilaya:'Constantine',type:'🏢 Vente',prix:'18 900 000',vues:198,contacts:8,statut:'Vendu',scan:'4K'},
+  {img:'https://images.unsplash.com/photo-1613977257363-707ba9348227?w=80&auto=format&fit=crop',name:'Local Commercial',sub:'Centre Ville · Sétif',wilaya:'Sétif',type:'🏪 Vente',prix:'9 500 000',vues:156,contacts:5,statut:'Pausé',scan:'HD'},
+  {img:'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=80&auto=format&fit=crop',name:'Villa Balnéaire',sub:'Chenoua · Tipaza',wilaya:'Tipaza',type:'🏡 Vente',prix:'75 000 000',vues:623,contacts:31,statut:'Active',scan:'4K HDR'},
+];
+function fillBiensTable(){
+  const tbody=document.getElementById('biensTableBody');
+  if(!tbody||tbody.innerHTML) return;
+  const statusMap={Active:'sb-active',Vendu:'sb-sold','En attente':'sb-pending',Pausé:'sb-paused'};
+  const matterportLinks=[
+    'https://my.matterport.com/show/?m=eTEU7V4DJKz',
+    'https://my.matterport.com/show/?m=qJiUNK8d8XG',
+    'https://my.matterport.com/show/?m=vWvoazm5Dsv',
+    'https://my.matterport.com/show/?m=BL6S82a8u5d',
+    'https://my.matterport.com/show/?m=eTEU7V4DJKz',
+    'https://my.matterport.com/show/?m=BL6S82a8u5d'
+  ];
+  tbody.innerHTML=biensData.map((b,i)=>`
+    <tr>
+      <td><div style="display:flex;align-items:center;gap:10px"><img class="td-img" src="${b.img}" alt=""><div><div class="td-name">${b.name}</div><div class="td-sub">${b.sub}</div></div></div></td>
+      <td><span style="font-size:.78rem;background:var(--bg);border:1.5px solid var(--border);border-radius:7px;padding:3px 8px">${b.wilaya}</span></td>
+      <td><span style="font-size:.75rem;color:var(--muted)">${b.type}</span></td>
+      <td><span style="font-family:'Syne',sans-serif;font-size:.85rem;font-weight:700;color:var(--dark)">${b.prix} DA</span></td>
+      <td><span class="td-views">${b.vues.toLocaleString()}</span></td>
+      <td><span style="font-size:.82rem;color:var(--text)">${b.contacts}</span></td>
+      <td><span class="status-badge ${statusMap[b.statut]||''}">${b.statut}</span></td>
+      <td><span style="font-size:.7rem;background:var(--dark);color:var(--teal);border-radius:6px;padding:3px 8px;font-weight:700">${b.scan}</span></td>
+      <td><div class="td-actions">
+        <button class="tbl-btn" title="Visite 3D Matterport" style="background:var(--blue);color:#fff;border-color:var(--blue)" onclick="window.open('${matterportLinks[i%matterportLinks.length]}','_blank','noopener')">⬡</button>
+        <button class="tbl-btn" title="Modifier">✏️</button>
+        <button class="tbl-btn" title="Supprimer">🗑️</button>
+      </div></td>
+    </tr>
+  `).join('');
+}
+
+// Modal
+function openModal(){document.getElementById('addBienModal').classList.add('open')}
+function closeModal(){document.getElementById('addBienModal').classList.remove('open')}
+function submitBien(){
+  closeModal();
+  setTimeout(()=>alert('✅ Bien publié avec succès ! Il apparaîtra dans la liste sous 5 minutes.'),200);
+}
+
+// Keyboard
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+// Init
+showPage('dashboard');
+</script>
+</body>
+</html>
